@@ -150,15 +150,20 @@ final class Spark_Living_Events {
 
 	/**
 	 * Server-side form_submit from Gravity Forms. Uses the visitor's cookies;
-	 * does nothing when the cookies are missing, the visitor is staff or a bot.
+	 * does nothing when the entry is spam or trashed, the cookies are missing,
+	 * or the visitor is staff or a bot.
 	 * The hook only fires when Gravity Forms is active, so no guard is needed
 	 * beyond the cookie checks; the function stays inert otherwise.
 	 *
-	 * @param array $entry Entry (unused).
+	 * @param array $entry Entry (only its status is read).
 	 * @param array $form  Form (unused).
 	 */
 	public static function on_gform_submission( $entry = array(), $form = array() ): void {
-		unset( $entry, $form );
+		unset( $form );
+		// Gravity Forms fires this hook for spam entries too: those are not leads.
+		if ( is_array( $entry ) && in_array( $entry['status'] ?? '', array( 'spam', 'trash' ), true ) ) {
+			return;
+		}
 		if ( Spark_Living_Util::is_bot( Spark_Living_Util::user_agent() ) || Spark_Living_Util::has_staff_cookie() || Spark_Living_Util::has_test_cookie() ) {
 			return;
 		}
