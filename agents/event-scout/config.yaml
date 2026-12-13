@@ -119,7 +119,6 @@ output:
   email: true
   email_to:
     - "grant@stateofthespark.com"
-    - "nicole@sparkmysite.com"
   email_from: "grant@stateofthespark.com"
 
 # --- API Keys ---
